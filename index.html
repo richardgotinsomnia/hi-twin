@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Cumpleaños</title>
+
+  <!-- Fuente -->
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ====== Layout general ====== */
+    :root {
+      --bg-default: #f4f3f3;
+      --bg-warm: #fff2e0; /* color cálido después de abrir */
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: "Quicksand", system-ui, sans-serif;
+      background: var(--bg-default);
+    }
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      transition: background 600ms ease;
+    }
+
+    /* ====== Página 1: regalo ====== */
+    .gift-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .gift-container { cursor: pointer; user-select: none; }
+    #gift {
+      width: 350px;
+      height: 350px;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* centrado y estilo del texto "¡Ábreme!" */
+    .counter {
+      margin-top: 6px;
+      font-size: 18px;
+      color: #000;
+      text-align: center;     /* <-- centrar texto */
+      width: 100%;
+      max-width: 380px;       /* coincide con la anchura del regalo */
+      font-weight: 600;
+    }
+
+    /* ====== Animaciones ====== */
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+      100% { transform: translateX(0); }
+    }
+    .shake { animation: shake 0.38s ease-in-out; }
+
+    @keyframes open {
+      from { opacity: 1; transform: scale(1); }
+      to   { opacity: 0; transform: scale(1.2); }
+    }
+    .open { animation: open 0.8s forwards ease-in-out; pointer-events: none; }
+
+    @keyframes fadeOut { from { opacity: 1 } to { opacity: 0 } }
+    .fade-out { animation: fadeOut 1s forwards ease-in-out; }
+
+    /* ====== Página 2: hoja ====== */
+    #page2 {
+      display: none; /* invisible hasta que se muestre */
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeIn 0.9s ease both;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px) } to { opacity:1; transform: translateY(0) } }
+
+    .sheet-wrap { position: relative; display: inline-block; }
+    .sheet {
+      width: 500px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      object-fit: cover;
+      border-radius: 20px; /* bordes redondos */
+
+
+    }
+    .sheet-text {
+      position: absolute;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 260px;
+      text-align: center;
+      font-size: 18px;
+      color: #3a3a3a;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    /* botones de navegación */
+    .nav-buttons {
+      display: flex;
+      gap: 18px;
+      margin-top: 8px;
+    }
+    .nav-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size: 22px;
+      cursor: pointer;
+      user-select: none;
+      background: rgba(0,0,0,0.06);
+      transition: transform .15s ease, background .15s;
+    }
+    .nav-btn:hover { transform: scale(1.08); background: rgba(0,0,0,0.09); }
+
+    /* página 3 placeholder */
+    #page3 { display: none; text-align:center; padding: 20px; }
+
+
+    .sheet-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+/* La imagen de la hoja */
+.sheet {
+  display: block;
+}
+
+/* Imagen pequeña interna */
+.inner-img {
+  position: absolute;
+  width: 170px;     /* Ajusta el tamaño acá */
+  height: auto;
+  top: 120px;       /* Ajusta posición vertical */
+  left: 55px;       /* Ajusta posición horizontal */
+  border-radius: 10px;
+  }
+  
+
+/* ====== Responsive para celulares ====== */
+@media only screen and (max-width: 600px) {
+
+  /* Hojas de las páginas 3 y 4 */
+  #page3 .sheet, 
+  #page4 .sheet {
+    width: 80vw;         /* más estrecha */
+    height: 120vw;       /* más alta */
+    object-fit: cover;   /* mantiene buena forma sin deformarse */
+    border-radius: 18px; /* bordes redondos */
+    margin: 0 auto;      /* centrada */
+    display: block;
+  }
+
+  /* Contenedor de la hoja */
+  #page3 .sheet-wrap,
+  #page4 .sheet-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding-top: 20px;
+  }
+
+  /* Texto dentro de la hoja */
+  #page3 .sheet-wrap *:not(img),
+  #page4 .sheet-wrap *:not(img) {
+    max-width: 70%;      /* que no toque bordes */
+    font-size: 4vw;      /* se adapta al tamaño de pantalla */
+    margin: 0 auto;
+    text-align: center;
+  }
+}
+ /* ====== Botones debajo de la hoja y siempre visibles ====== */
+.nav-buttons {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 30px; /* separación entre botones */
+  margin-top: 10px;
+  margin-bottom: 30px; /* espacio extra por si hay celulares muy pequeños */
+  position: relative; /* evita que se escondan detrás de la hoja */
+  z-index: 50;
+}
+
+.nav-btn {
+  font-size: 30px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+}
+@media only screen and (max-width: 600px) {
+  .nav-buttons {
+    margin-top: 15px;
+    margin-bottom: 40px;
+  }
+
+  .nav-btn {
+    font-size: 26px;
+    padding: 8px 15px;
+  }
+}
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ====== PÁGINA 1 (regalo) ====== -->
+    <div id="page1" class="gift-screen">
+      <div class="gift-container" title="Haz clic en el regalo">
+        <!-- Imagen del regalo (usa un src directo). Asegúrate que la URL sea válida o descarga y usa ruta local -->
+        <img id="gift"
+             src="https://static.vecteezy.com/system/resources/thumbnails/014/389/159/small/realistic-black-gift-box-with-violet-or-purple-ribbon-bow-concept-of-abstract-holiday-birthday-christmas-or-black-friday-present-or-surprise-3d-high-quality-isolated-render-png.png"
+             alt="Regalo de cumpleaños">
+      </div>
+
+      <!-- Texto centrado -->
+      <div class="counter" id="counterText"><strong>They're your favorite colors aren't they?</strong></div>
+    </div>
+
+    <!-- ====== PÁGINA 2 (hoja que aparece después del abrir) ====== -->
+    <div id="page2">
+      <div class="sheet-wrap">
+        <img class="sheet"
+     src="https://www.photos-public-domain.com/wp-content/uploads/2012/01/crumpled-white-paper-texture.jpg"
+     
+     alt="Hoja decorativa">
+        <div class="sheet-text" id="sheetText">
+          <strong>Feliz cumpleaños amiguita!!</strong>
+          <br>
+          <p>Espero y hayas/pases un dia genial, estuve trabajando en esto, espero te guste!!</p>
+          <img class="inner-img"
+                src="https://www.1zoom.me/big2/7/183029-Sepik.jpg">
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <div class="nav-btn" id="backBtn" title="Atrás">⬅️</div>
+        <div class="nav-btn" id="nextBtn" title="Siguiente">➡️</div>
+      </div>
+    </div>
+
+    <!-- ====== PÁGINA 3 ====== -->
+<div id="page3" style="display:none;">
+  
+  <div class="sheet-wrap" style="
+      position: relative;
+      width: 550px;
+      margin: 0 auto;
+  ">
+
+    <!-- Hoja -->
+    <img class="sheet"
+         src="https://www.photos-public-domain.com/wp-content/uploads/2012/01/crumpled-white-paper-texture.jpg"
+         alt="Hoja altern"
+         style="
+            width: 100%;
+            height: auto;
+            border-radius: 20px;
+         ">
+
+    <!-- TEXTO ENCIMA DE LA HOJA -->
+    <div class="sheet-text" style="
+        position: absolute;
+        top: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80%;
+        text-align: center;
+        font-family: 'Quicksand', sans-serif;
+        color: #333;
+    ">
+      <h2 style="margin-top: 0;">🌹 hi twin🌹 </h2>
+      <p>hi twin, i hope you had a good day or have one, even tho if its pretty late by the time you get this</p>
+      <p>me and that one monkey called cookie really appreciate you!! (like, really, and if you dont agree i dont care)</p>
+      <p>please believe more in yourself and let go of those pointless insecurities twin, you're meant for more than that, thank you for trying everyday twin!! i believe in you twin!! 🌹🌹🌹</p>
+      <p>and ill try my best to stay with you so you can improve twin!! please keep going, some day, someway,somehow you will be able to make it!! and sorry if i ever made you feel bad</p>
+    </div>
+
+  </div>
+
+  <!-- Botón atrás -->
+  <div class="nav-buttons">
+  <div class="nav-btn" id="backFrom3">⬅️</div>
+  <div class="nav-btn" id="nextFrom3">➡️</div>
+</div>
+
+</div>
+<!-- ====== PÁGINA 4 ====== -->
+<div id="page4" style="display:none; text-align:center; padding:20px;">
+
+  <div class="sheet-wrap" style="
+      position: relative;
+      width: 550px;
+      margin: 0 auto;
+  ">
+      <!-- Hoja -->
+      <img class="sheet"
+           src="https://www.photos-public-domain.com/wp-content/uploads/2012/01/crumpled-white-paper-texture.jpg"
+           alt="Hoja decorativa"
+           style="width:100%; height:auto; border-radius:20px;">
+
+      <!-- Texto dentro de la hoja -->
+      <div class="sheet-text" style="
+          position:absolute;
+          top:40px;
+          left:50%;
+          transform:translateX(-50%);
+          width:80%;
+          text-align:center;
+          color:#333;
+      ">
+        <h2 style="margin-top:0;">🍪</h2>
+        <p>eres la amiga que más aprecio en mi actualidad y quiero eres alguien única la cual no se puede encontrar seguido tu forma de ser y de pensar son únicas lo cual me hace verte como un tesoro difícil de volver a encontrar</p>
+      </div>
+  </div>
+
+  <div class="nav-buttons">
+    <div class="nav-btn" id="backFrom4">⬅️</div>
+  </div>
+
+</div>
+
+
+  <script>
+    // ====== Comentarios en JS ======
+    // Usa // para comentarios de una línea y /* ... */ para comentarios multi-línea.
+    // (Los comentarios HTML usan <!-- comentario --> y deben ir en HTML, no dentro de un <script> como HTML.)
+
+    // referencia a elementos principales
+    const app = document.getElementById('app');
+    const gift = document.getElementById('gift');
+    const counterText = document.getElementById('counterText');
+    const page2 = document.getElementById('page2');
+    const page1 = document.getElementById('page1');
+    const page3 = document.getElementById('page3');
+    const backBtn = document.getElementById('backBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const backFrom3 = document.getElementById('backFrom3');
+
+    // configuración
+    const clicksNecesarios = 10;
+    let contador = 0;
+    let abierto = false;
+
+    // Handler de clicks en el regalo
+    gift.addEventListener('click', () => {
+      if (abierto) return;
+      contador++;
+
+      // A los 4 clicks, desvanecer la palabra "¡Ábreme!"
+      if (contador === 4) {
+        counterText.classList.add('fade-out');
+      }
+
+      // cada click sacude
+      gift.classList.add('shake');
+      setTimeout(() => gift.classList.remove('shake'), 400);
+
+      // al llegar al número necesario, iniciar "abrir"
+      if (contador >= clicksNecesarios) {
+        abierto = true;
+        // agrega clase que lanza la animación de open (fade+scale)
+        gift.classList.add('open');
+        // NO dependemos de timeouts para saber cuando terminó la animación:
+        // escuchamos el evento animationend
+      }
+    });
+
+    // cuando termina cualquier animación en el elemento gift, revisamos si acabó la animación 'open'
+    gift.addEventListener('animationend', (e) => {
+      // Si la animación que terminó es 'open' (su nombre no siempre llega aquí, así que
+      // verificamos que el elemento tenga la clase 'open')
+      if (gift.classList.contains('open')) {
+        // cambiar background a cálido
+        document.documentElement.style.setProperty('--bg-default', getComputedStyle(document.documentElement).getPropertyValue('--bg-warm') || '#fff2e0');
+        // ocultar la page1 (opcional: podríamos remover gift o dejarlo)
+        page1.style.display = 'none';
+        // mostrar page2
+        page2.style.display = 'flex';
+      }
+    });
+
+    // Navegación: volver a la pantalla del regalo
+    backBtn.addEventListener('click', () => {
+      // ocultar page2 y volver a page1
+      page2.style.display = 'none';
+      page1.style.display = 'flex';
+      // opcional: restablecer contador y estado para permitir reintentos
+      contador = 0;
+      abierto = false;
+      gift.classList.remove('open');
+      counterText.classList.remove('fade-out');
+      // restaurar fondo original
+      document.documentElement.style.setProperty('--bg-default', '#f4f3f3');
+    });
+
+    // Ir a "siguiente" (page3 placeholder)
+    nextBtn.addEventListener('click', () => {
+      page2.style.display = 'none';
+      page3.style.display = 'block';
+    });
+
+    // volver de page3 a page2
+    backFrom3.addEventListener('click', () => {
+      page3.style.display = 'none';
+      page2.style.display = 'flex';
+    });
+    // Desde page3 hacia page4
+document.getElementById("nextFrom3")?.addEventListener("click", () => {
+  page3.style.display = "none";
+  page4.style.display = "block";
+});
+// page4 -> volver a page3
+document.getElementById("backFrom4").addEventListener("click", () => {
+    document.getElementById("page4").style.display = "none";
+    page3.style.display = "block";
+});
+
+    // Nota: si usas rutas locales para imágenes (p.ej. regalo.png),
+    // asegúrate de que el archivo esté en la misma carpeta que index.html
+    // y que en el src pongas "./regalo.png" o "assets/regalo.png".
+  </script>
+</body>
+</html>
